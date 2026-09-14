@@ -2,6 +2,10 @@
 
 All notable changes to Crupier will be documented here.
 
+## Unreleased
+
+- Raised the `pypdf` floor to `6.16.1` so the weekly minimum-bounds audit no longer installs versions affected by `PYSEC-2026-3910`, `PYSEC-2026-3911`, or `PYSEC-2026-3913`.
+
 ## 0.6.1 - 2026-08-24
 
 - Raised the `pypdf` floor to `6.15.0` and the `pytest` floor to `9.0.3` so the weekly minimum-bounds audit no longer installs `PYSEC-2026-3655`/`PYSEC-2026-3656` or `PYSEC-2026-1845`.

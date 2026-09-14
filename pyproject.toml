@@ -39,11 +39,11 @@ google = ["google-genai>=2.16.0", "pyasn1>=0.6.4"]
 ollama = []
 openrouter = ["openai>=2.52.0"]
 inference-server = ["openai>=2.52.0"]
-pdf = ["pypdf>=6.15.0"]
+pdf = ["pypdf>=6.16.1"]
 spreadsheets = ["openpyxl>=3.1.5"]
 documents = ["python-docx>=1.2.0"]
 files = [
-  "pypdf>=6.15.0",
+  "pypdf>=6.16.1",
   "openpyxl>=3.1.5",
   "python-docx>=1.2.0",
 ]
@@ -52,7 +52,7 @@ all = [
   "anthropic>=0.120.2",
   "google-genai>=2.16.0",
   "pyasn1>=0.6.4",
-  "pypdf>=6.15.0",
+  "pypdf>=6.16.1",
   "openpyxl>=3.1.5",
   "python-docx>=1.2.0",
 ]
@@ -61,7 +61,7 @@ dev = [
   "anthropic>=0.120.2",
   "google-genai>=2.16.0",
   "pyasn1>=0.6.4",
-  "pypdf>=6.15.0",
+  "pypdf>=6.16.1",
   "setuptools>=83",
   "pytest>=9.0.3",
   "pytest-cov>=6",
