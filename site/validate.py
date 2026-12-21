@@ -257,11 +257,13 @@ def validate() -> list[str]:
     dockerfile = (ROOT / "Dockerfile.site").read_text(encoding="utf-8")
     dockerignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
     nginx = (SITE / "nginx.conf").read_text(encoding="utf-8")
-    if "FROM nginx:stable-alpine" not in dockerfile or "HEALTHCHECK" not in dockerfile:
-        fail(errors, "site Dockerfile must use stable Nginx and define a health check")
+    if "FROM nginxinc/nginx-unprivileged:alpine" not in dockerfile or "HEALTHCHECK" not in dockerfile:
+        fail(errors, "site Dockerfile must use unprivileged Nginx and define a health check")
+    if "EXPOSE 8080" not in dockerfile or "127.0.0.1:8080" not in dockerfile:
+        fail(errors, "site Dockerfile must expose and health-check port 8080")
     if dockerignore.splitlines()[:1] != ["**"] or "!site/**" not in dockerignore:
         fail(errors, "Docker context must deny by default and include only site assets")
-    for marker in ("location = /healthz", "X-Content-Type-Options", "X-Frame-Options", "try_files $uri $uri/ =404"):
+    for marker in ("listen 8080", "listen [::]:8080", "location = /healthz", "X-Content-Type-Options", "X-Frame-Options", "try_files $uri $uri/ =404"):
         if marker not in nginx:
             fail(errors, f"Nginx configuration is missing: {marker}")
 
