@@ -5,7 +5,7 @@ const routes = {
       ["orchestrator", "ollama:glm-5.2"],
       ["quorum", "2 / 3"],
       ["latency", "según proveedor"],
-      ["estimated cost", "$0.1579"],
+      ["Coste ilustrativo", "$0.1579"],
     ],
     candidates: [
       ["ollama:glm-5.2", "orchestrator"],
@@ -37,7 +37,7 @@ const routes = {
       ["orchestrator", "openai:gpt-5.4-mini"],
       ["schema", "exact match"],
       ["latency", "según proveedor"],
-      ["estimated cost", "$0.0198"],
+      ["Coste ilustrativo", "$0.0198"],
     ],
     candidates: [
       ["openai:gpt-5.4-mini", "orchestrator"],
@@ -68,7 +68,7 @@ const routes = {
       ["orchestrator", "google:gemini-3.5-flash"],
       ["model calls", "4"],
       ["latency", "según proveedor"],
-      ["estimated cost", "$0.1072"],
+      ["Coste ilustrativo", "$0.1072"],
     ],
     candidates: [
       ["google:gemini-3.5-flash", "orchestrator"],
@@ -99,7 +99,7 @@ const routes = {
       ["tool rounds", "2 max"],
       ["tool calls", "1"],
       ["latency", "según proveedor"],
-      ["estimated cost", "$0.0503"],
+      ["Coste ilustrativo", "$0.0503"],
     ],
     candidates: [
       ["anthropic:claude-sonnet-4-6", "orchestrator"],
@@ -130,7 +130,7 @@ const routes = {
       ["transport", "native PDF"],
       ["capability", "document input"],
       ["latency", "según proveedor"],
-      ["estimated cost", "$0.0101"],
+      ["Coste ilustrativo", "$0.0101"],
     ],
     candidates: [
       ["ollama:qwen3.5:122b", "orchestrator"],
@@ -350,16 +350,11 @@ const routeNodes = document.querySelector("#route-nodes");
 const routeMetrics = document.querySelector("#route-metrics");
 const modelPool = document.querySelector("#model-pool");
 const graphStage = document.querySelector("#graph-stage");
-const routeLab = document.querySelector(".route-lab");
 const canvas = document.querySelector("#route-canvas");
 const context = canvas.getContext("2d");
-const routeOrder = Object.keys(routes);
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
-const ROUTE_CYCLE_MS = 5200;
 let activeRoute = "research";
 let toastTimer;
-let routeCycleTimer;
-let routeCyclePaused = false;
 
 function renderRoute(routeName) {
   activeRoute = routeName;
@@ -585,40 +580,13 @@ function bindTabs(selector, dataKey, render) {
   });
 }
 
-function stopRouteCycle() {
-  window.clearTimeout(routeCycleTimer);
-  routeCycleTimer = undefined;
-  routeLab.classList.remove("is-cycling");
-}
-
-function scheduleRouteCycle() {
-  stopRouteCycle();
-  if (routeCyclePaused || document.hidden || motionPreference.matches) return;
-  void routeLab.offsetWidth;
-  routeLab.classList.add("is-cycling");
-  routeCycleTimer = window.setTimeout(() => {
-    const current = routeOrder.indexOf(activeRoute);
-    renderRoute(routeOrder[(current + 1) % routeOrder.length]);
-    scheduleRouteCycle();
-  }, ROUTE_CYCLE_MS);
-}
-
-function pauseRouteCycle() {
-  routeCyclePaused = true;
-  stopRouteCycle();
-}
-
-function resumeRouteCycle() {
-  routeCyclePaused = routeLab.matches(":hover") || routeLab.contains(document.activeElement);
-  if (!routeCyclePaused) scheduleRouteCycle();
-}
-
 function copyWithSelection(text) {
   const input = document.createElement("textarea");
   input.value = text;
   input.setAttribute("readonly", "");
   input.style.position = "fixed";
   input.style.opacity = "0";
+  const previousFocus = document.activeElement;
   document.body.append(input);
   input.select();
   let copied = false;
@@ -626,6 +594,7 @@ function copyWithSelection(text) {
     copied = document.execCommand("copy");
   } finally {
     input.remove();
+    previousFocus?.focus({ preventScroll: true });
   }
   return copied;
 }
@@ -653,24 +622,8 @@ function showToast(message) {
   toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 1400);
 }
 
-bindTabs("[data-route]", "route", (routeName) => {
-  renderRoute(routeName);
-  scheduleRouteCycle();
-});
+bindTabs("[data-route]", "route", renderRoute);
 bindTabs("[data-code]", "code", renderCode);
-
-routeLab.addEventListener("pointerenter", pauseRouteCycle);
-routeLab.addEventListener("pointerleave", resumeRouteCycle);
-routeLab.addEventListener("focusin", pauseRouteCycle);
-routeLab.addEventListener("focusout", () => window.setTimeout(resumeRouteCycle, 0));
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) stopRouteCycle();
-  else resumeRouteCycle();
-});
-motionPreference.addEventListener("change", () => {
-  if (motionPreference.matches) stopRouteCycle();
-  else resumeRouteCycle();
-});
 
 document.querySelectorAll("[data-copy]").forEach((button) => {
   button.addEventListener("click", () => copyText(button.dataset.copy));
@@ -684,4 +637,3 @@ window.addEventListener("resize", resizeRouteLab);
 
 renderRoute(activeRoute);
 renderCode("sdk");
-scheduleRouteCycle();

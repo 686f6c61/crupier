@@ -257,7 +257,7 @@ def validate() -> list[str]:
     dockerfile = (ROOT / "Dockerfile.site").read_text(encoding="utf-8")
     dockerignore = (ROOT / ".dockerignore").read_text(encoding="utf-8")
     nginx = (SITE / "nginx.conf").read_text(encoding="utf-8")
-    if "FROM nginxinc/nginx-unprivileged:alpine" not in dockerfile or "HEALTHCHECK" not in dockerfile:
+    if not re.search(r"^FROM nginx/nginx-unprivileged:alpine@sha256:[a-f0-9]{64}$", dockerfile, re.M) or "HEALTHCHECK" not in dockerfile:
         fail(errors, "site Dockerfile must use unprivileged Nginx and define a health check")
     if "EXPOSE 8080" not in dockerfile or "127.0.0.1:8080" not in dockerfile:
         fail(errors, "site Dockerfile must expose and health-check port 8080")
