@@ -1,0 +1,31 @@
+name: Landing
+
+on:
+  pull_request:
+    branches: [landing]
+  push:
+    branches: [landing]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 site/validate.py
+      - run: node --check site/app.js
+      - name: Build and verify the production image
+        run: |
+          docker build -f Dockerfile.site -t crupier-landing .
+          docker run -d --name crupier -p 127.0.0.1:8080:8080 crupier-landing
+          trap 'docker logs crupier; docker rm -f crupier' EXIT
+          test "$(docker exec crupier id -u)" -eq 101
+          test "$(curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8080/healthz)" = ok
+          for path in / /app.js /styles.css /og-crupier.png /robots.txt /sitemap.xml; do
+            curl -fsS "http://127.0.0.1:8080$path" -o /dev/null
+          done
+          for path in /validate.py /nginx.conf /social-card.html /not-a-page; do
+            test "$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080$path")" = 404
+          done

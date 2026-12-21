@@ -1,14 +1,11 @@
-FROM nginx/nginx-unprivileged:alpine
+FROM nginx/nginx-unprivileged:alpine@sha256:7ed6972cf804e680256d3dabe6e60e74eb47ea5ca385e9bb82e49d534cc9d6c5
 
 USER root
 
 COPY site/nginx.conf /etc/nginx/conf.d/default.conf
-COPY site/ /usr/share/nginx/html/
+COPY site/index.html site/styles.css site/app.js site/favicon.svg site/og-crupier.png site/robots.txt site/sitemap.xml /usr/share/nginx/html/
 
-RUN rm -f \
-      /usr/share/nginx/html/nginx.conf \
-      /usr/share/nginx/html/social-card.html \
-    && chmod -R a=rX /usr/share/nginx/html \
+RUN chmod -R a=rX /usr/share/nginx/html \
     && chmod a=r /etc/nginx/conf.d/default.conf
 
 USER nginx
