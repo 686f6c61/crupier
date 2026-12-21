@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from hashlib import sha256
 from html.parser import HTMLParser
 import json
 from pathlib import Path
@@ -211,6 +212,11 @@ def validate() -> list[str]:
         selected = [tab for tab in tabs if tab.get("aria-selected") == "true"]
         if len(selected) != 1 or selected[0].get("tabindex") != "0":
             fail(errors, f"tab group {control} must have one selected, focusable tab")
+
+    for asset in ("app.js", "styles.css"):
+        digest = sha256((SITE / asset).read_bytes()).hexdigest()[:12]
+        if f'"{asset}?v={digest}"' not in html:
+            fail(errors, f"cache key for {asset} must match its SHA-256 prefix ({digest})")
 
     if not parser.scripts:
         fail(errors, "site must load at least one external script")
