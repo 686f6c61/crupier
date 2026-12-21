@@ -1,4 +1,6 @@
-FROM nginx:stable-alpine
+FROM nginxinc/nginx-unprivileged:alpine
+
+USER root
 
 COPY site/nginx.conf /etc/nginx/conf.d/default.conf
 COPY site/ /usr/share/nginx/html/
@@ -6,9 +8,12 @@ COPY site/ /usr/share/nginx/html/
 RUN rm -f \
       /usr/share/nginx/html/nginx.conf \
       /usr/share/nginx/html/social-card.html \
-    && chmod -R a=rX /usr/share/nginx/html
+    && chmod -R a=rX /usr/share/nginx/html \
+    && chmod a=r /etc/nginx/conf.d/default.conf
 
-EXPOSE 80
+USER nginx
+
+EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD wget -q -O /dev/null http://127.0.0.1/healthz || exit 1
+  CMD wget -q -O /dev/null http://127.0.0.1:8080/healthz || exit 1

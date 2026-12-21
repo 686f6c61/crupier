@@ -10,7 +10,7 @@ release notes, and developer documentation live on
 - Source branch: `landing`
 - Container entrypoint: `Dockerfile.site`
 - Public assets: `site/`
-- Runtime: Nginx on port `80`
+- Runtime: unprivileged Nginx (`uid=101`) on port `8080`
 - Deployment: automatic through the configured private GitHub integration
 
 The container copies only the static site. Package source, tests, local
