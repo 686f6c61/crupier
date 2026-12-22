@@ -4,6 +4,8 @@ All notable changes to Crupier will be documented here.
 
 ## Unreleased
 
+- Raised dependency security floors (`pypdf` to `6.21.4`, `pyasn1` to `0.6.5`, and `setuptools` to `84.1.0`); the minimum/latest audit now also runs on pull requests. Added a real PDF extraction regression and fixed the image-prompt validation lint failure.
+
 - Raised the `pypdf` floor to `6.16.1` so the weekly minimum-bounds audit no longer installs versions affected by `PYSEC-2026-3910`, `PYSEC-2026-3911`, or `PYSEC-2026-3913`.
 
 ## 0.6.1 - 2026-08-24

@@ -509,6 +509,32 @@ def test_extract_pdf_text_uses_pypdf_when_available(tmp_path, monkeypatch):
     ) == ("first\n\n", False)
 
 
+def test_extract_pdf_text_with_installed_pypdf(tmp_path):
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    writer = PdfWriter()
+    page = writer.add_blank_page(width=200, height=200)
+    page[NameObject("/Resources")] = DictionaryObject({
+        NameObject("/Font"): DictionaryObject({
+            NameObject("/F1"): DictionaryObject({
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }),
+        }),
+    })
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 10 100 Td (Crupier PDF check) Tj ET")
+    page.replace_contents(stream)
+    pdf = tmp_path / "actual.pdf"
+    writer.write(pdf)
+
+    assert _extract_pdf_text(
+        normalize_file(pdf), max_file_bytes=100_000, max_chars=100, max_pages=1
+    ) == ("Crupier PDF check", False)
+
+
 def test_extract_pdf_text_falls_back_to_pdftotext(tmp_path, monkeypatch):
     from crupier import multimodal
 

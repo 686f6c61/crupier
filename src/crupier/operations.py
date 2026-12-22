@@ -751,9 +751,10 @@ def _validate_operation_payload(operation: str, payload: dict[str, Any]) -> None
             raise CrupierModelUnsupportedError("Text-to-speech input must be a non-empty string.")
         if not isinstance(payload.get("voice"), str) or not str(payload["voice"]).strip():
             raise CrupierModelUnsupportedError("Text-to-speech voice must be a non-empty string.")
-    elif operation == "image_generation":
-        if not isinstance(payload.get("prompt"), str) or not str(payload["prompt"]).strip():
-            raise CrupierModelUnsupportedError("Image prompt must be a non-empty string.")
+    elif operation == "image_generation" and (
+        not isinstance(payload.get("prompt"), str) or not str(payload["prompt"]).strip()
+    ):
+        raise CrupierModelUnsupportedError("Image prompt must be a non-empty string.")
 
 
 def _operation_card_incompatibility(
