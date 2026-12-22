@@ -10,7 +10,7 @@ Use Python 3.11 or newer:
 ```bash
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install --upgrade pip "setuptools>=83" wheel
+python -m pip install --upgrade pip "setuptools>=84.1.0" wheel
 python -m pip install -e '.[dev]'
 python -m pytest
 ```

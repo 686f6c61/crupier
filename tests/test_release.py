@@ -967,6 +967,7 @@ def test_dependency_matrix_resolves_minimum_and_latest_extras():
     commands = "\n".join(str(step.get("run", "")) for step in job["steps"])
 
     assert job["strategy"]["matrix"]["resolution"] == ["minimum", "latest"]
+    assert "github.event_name == 'pull_request'" in job["if"]
     assert 'optional["all"]' in commands
     assert 'optional["dev"]' in commands
     assert "minimum-requirements.txt" in commands

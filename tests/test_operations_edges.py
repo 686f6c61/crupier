@@ -325,6 +325,9 @@ def test_unknown_operation_is_rejected():
         ("tts", {"input": "", "voice": "v"}, "input must be"),
         ("tts", {"input": "x", "voice": ""}, "voice must be"),
         ("image_generation", {"prompt": ""}, "prompt must be"),
+        ("image_generation", {}, "prompt must be"),
+        ("image_generation", {"prompt": 3}, "prompt must be"),
+        ("image_generation", {"prompt": "  "}, "prompt must be"),
     ],
 )
 def test_invalid_operation_payloads(operation, payload, message):
@@ -338,6 +341,7 @@ def test_valid_operation_payloads_are_normalized():
 
     _validate_operation_payload("embedding", embedding)
     _validate_operation_payload("reranker", rerank)
+    _validate_operation_payload("image_generation", {"prompt": "a valid prompt"})
 
     assert embedding["dimensions"] == 3
     assert rerank["top_n"] == 1
